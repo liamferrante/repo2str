@@ -1,0 +1,66 @@
+:root {
+  /* Base scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Sizes */
+  --ui-header-h: 40px;
+  --ui-row-h: 24px;
+  --ui-control-h: 28px;
+  --ui-footer-h: 30px;
+  --ui-resizer-w: 4px;
+
+  /* Panels */
+  --ui-tree-w: 300px;
+  --ui-tree-min-w: 270px;
+  --ui-output-min-w: 320px;
+  --ui-progress-w: 260px;
+  --ui-filter-max-h: 200px;
+
+  /* Derived sizes */
+  --ui-control-sm: calc(var(--ui-control-h) - var(--space-1));
+  --ui-row-sm: calc(var(--ui-row-h) - var(--space-1));
+  --ui-action-w: 80px;
+
+  /* Icon sizes */
+  --icon-sm: 14px;
+  --icon-md: 16px;
+
+  /* Radii */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Typography (relative to VS Code) */
+  --text-xs: calc(var(--vscode-font-size) - 2px);
+  --text-sm: calc(var(--vscode-font-size) - 1px);
+  --text-md: var(--vscode-font-size);
+  --text-lg: calc(var(--vscode-font-size) + 1px);
+
+  /* Tree */
+  --tree-indent-base: 12px;
+  --tree-indent-step: 16px;
+  --tree-col-tokens: 88px;
+  --tree-row-pad-x: var(--space-2);
+
+  /* Common layout */
+  --toolbar-padding: var(--space-2) var(--space-3);
+  --control-gap: var(--space-2);
+
+  /* Theme aliases (prefer these over raw --vscode-* in app CSS) */
+  --hover-bg: var(--vscode-list-hoverBackground);
+  --focus-border: var(--vscode-focusBorder);
+  --header-bg: var(--vscode-sideBarSectionHeader-background);
+  --header-fg: var(--vscode-sideBarSectionHeader-foreground);
+  --input-bg: var(--vscode-input-background);
+  --input-fg: var(--vscode-input-foreground);
+  --input-border: var(--vscode-input-border);
+
+  --icon-offline-fg: var(--vscode-descriptionForeground);
+  --shadow-elev-1: var(--vscode-widget-shadow, rgba(0, 0, 0, 0.2));
+  --danger-bg: var(--vscode-errorForeground);
+  --danger-fg: var(--vscode-button-foreground);
+}

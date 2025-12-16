@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP_PLACEHOLDER -->
+    <link href="STYLE_URI" rel="stylesheet">
+    <title>REPO2STR</title>
+</head>
+<body>
+    <div class="header">
+        <h2 class="header-title">📦 CONTEXT MANAGER</h2>
+        <div class="controls">
+            <select id="format-select" class="format-select" title="Output Format">
+                <option value="xml" selected>XML</option>
+                <option value="markdown">Markdown</option>
+                <option value="basic">Basic</option>
+            </select>
+            
+            <div class="action-btn-container">
+                <button id="btn-generate">Generate</button>
+                <button id="btn-cancel" class="hidden danger">Cancel</button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+            
+            <button id="btn-download" class="icon-only-btn" disabled title="Download Output">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </button>
+            
+            <button id="btn-copy" class="icon-only-btn" disabled title="Copy to Clipboard">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+            
+            <button id="btn-clear" class="icon-only-btn" disabled title="Clear Output">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+
+            <button id="btn-restore" class="icon-only-btn" disabled title="Restore from Output">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.13-3.36L23 10M1 14l5.37 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+            </button>
+            
+            <button id="btn-settings" class="icon-btn" type="button" title="Settings">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="tree-panel" id="tree-panel">
+            <div class="panel-toolbar">
+                <div class="search-container">
+                    <input type="text" id="search-input" class="search-input" placeholder="Search..." autocomplete="off">
+                    <div class="search-controls">
+                        <button id="regex-toggle" class="toggle-btn" type="button" title="Use Regular Expression">.*</button>
+                        <button id="glob-toggle" class="toggle-btn" type="button" title="Use Glob Pattern">{}</button>
+                    </div>
+                </div>
+                
+                <button id="btn-toggle-gitignore" class="icon-btn active" type="button" title="Toggle .gitignore rules">
+                    <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="none">
+                        <path d="M29.472,14.753,17.247,2.528a1.8,1.8,0,0,0-2.55,0L12.158,5.067l3.22,3.22a2.141,2.141,0,0,1,2.712,2.73l3.1,3.1a2.143,2.143,0,1,1-1.285,1.21l-2.895-2.895v7.617a2.141,2.141,0,1,1-1.764-.062V12.3a2.146,2.146,0,0,1-1.165-2.814L10.911,6.314,2.528,14.7a1.8,1.8,0,0,0,0,2.551L14.753,29.472a1.8,1.8,0,0,0,2.55,0L29.472,17.3a1.8,1.8,0,0,0,0-2.551" fill="currentColor" opacity="0.8"/>
+                        <path d="M12.158,5.067l3.22,3.22a2.141,2.141,0,0,1,2.712,2.73l3.1,3.1a2.143,2.143,0,1,1-1.285,1.21l-2.895-2.895v7.617a2.141,2.141,0,1,1-1.764-.062V12.3a2.146,2.146,0,0,1-1.165-2.814L10.911,6.314" fill="var(--vscode-editor-background)"/>
+                    </svg>
+                </button>
+
+                <button id="btn-git-mod" class="icon-btn" title="Select Git Modified/Staged Files">
+                    <svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                        <path d="M21.007 8.222A3.738 3.738 0 0 0 15.045 5.2a3.737 3.737 0 0 0 1.156 6.583 2.988 2.988 0 0 1-2.668 1.67h-2.99a4.456 4.456 0 0 0-2.989 1.165V7.4a3.737 3.737 0 1 0-1.494 0v9.117a3.776 3.776 0 1 0 1.816.099 2.99 2.99 0 0 1 2.668-1.667h2.99a4.484 4.484 0 0 0 4.223-3.039 3.736 3.736 0 0 0 3.25-3.687zM4.565 3.738a2.242 2.242 0 1 1 4.484 0 2.242 2.242 0 0 1-4.484 0zm4.484 16.441a2.242 2.242 0 1 1-4.484 0 2.242 2.242 0 0 1 4.484 0zm8.221-9.715a2.242 2.242 0 1 1 0-4.485 2.242 2.242 0 0 1 0 4.485z"/>
+                    </svg>
+                </button>
+                <button id="btn-toggle-filter" class="icon-btn" type="button" title="Filter by File Type">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+                </button>
+                <button id="btn-export" class="icon-btn" disabled title="Export selected files to ZIP">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </button>
+            </div>
+
+            <div id="filter-drawer" class="filter-drawer">
+                <div id="filter-list" class="filter-list"></div>
+            </div>
+
+            <div class="tree-header">
+                <button class="col-name" id="col-name" type="button">Name <span class="sort-arrow"></span></button>
+                <button class="col-tokens" id="col-tokens" type="button">TOKENS <span class="sort-arrow"></span></button>
+            </div>
+
+            <!-- VIRTUAL SCROLLER CONTAINER -->
+            <div class="tree-content" id="tree-root">
+                <div id="tree-phantom" class="tree-phantom"></div>
+            </div>
+
+            <div class="stats-footer">
+                <div id="stats-left" class="stat-item">Initializing...</div>
+                <div id="stats-right" class="stat-item"></div>
+            </div>
+        </div>
+        
+        <div id="drag-resizer" class="resizer"></div>
+
+        <div class="output-panel">
+            <div class="prompt-container" id="prompt-container">
+                <div class="prompt-wrapper">
+                    <textarea id="prompt-input" rows="1" class="prompt-input" placeholder="Optional: Prepend Instructions (e.g. 'Create a README.md for the following repo:')" autocomplete="off"></textarea>
+                    <div class="prompt-controls">
+                        <button id="btn-clear-prompt" class="input-action-btn" type="button" title="Clear Prompt">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                        <button id="btn-expand-prompt" class="input-action-btn" type="button" title="Toggle Expanded View">
+                            <div class="arrow-icon">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.072 8.024L5.715 3.667l.618-.62L11 7.716v.618L6.333 13l-.618-.619 4.357-4.357z"/></svg>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GENERATION PROGRESS OVERLAY -->
+            <div id="gen-progress-overlay" class="hidden">
+                <div class="progress-container">
+                    <div id="gen-progress-title">Generating Context</div>
+
+                    <div class="progress-stage">
+                        <div id="gen-progress-bar-bg">
+                            <div id="gen-progress-bar-fill"></div>
+                        </div>
+                        <div id="gen-progress-details">
+                            <span id="gen-percent">Generating... 0%</span>
+                            <span id="gen-count">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <textarea id="output-box" spellcheck="false"></textarea>
+
+            <!-- GUIDE OVERLAY -->
+            <div id="guide-overlay" class="guide-overlay">
+                <div class="guide-content">
+                    <h3>How to use Context Manager 📦</h3>
+                    <div class="guide-item">
+                        <span class="guide-icon">☐</span>
+                        <div class="guide-text">
+                            <strong>Select Files</strong>
+                            <p>Check files/folders in the tree to build your context.</p>
+                        </div>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">👁</span>
+                        <div class="guide-text">
+                            <strong>Manage Token Usage</strong>
+                            <p>Toggle the Eye icon to control content inclusion.</p>
+                            <ul class="guide-sublist">
+                                <li><span class="hl-text">Open</span>: Include full code content.</li>
+                                <li><span class="hl-text slashed">Slashed</span>: Include file path only (Structure).</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">📝</span>
+                        <div class="guide-text">
+                            <strong>Add Instructions</strong>
+                            <p>Prepend a custom prompt above (e.g., "Refactor this code").</p>
+                        </div>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">⚙️</span>
+                        <div class="guide-text">
+                            <strong>Generate & Export</strong>
+                            <p>Choose a format (XML/Markdown/Basic) and click <b>Generate</b>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-footer">
+                <div id="total-token-count">Total Tokens: <b>0</b></div>
+            </div>
+
+            <!-- RESTORE PREVIEW PANEL -->
+            <div id="restore-panel" class="settings-panel restore-panel">
+                <div class="settings-header">
+                    <span class="settings-title">Restore Preview</span>
+                    <div class="restore-meta" id="restore-meta"></div>
+                </div>
+                <div class="restore-list" id="restore-items"></div>
+                <div class="output-footer restore-bottom-bar">
+                    <div class="restore-bottom-left" id="restore-selected"></div>
+                    <div class="restore-bottom-center" id="restore-summary"></div>
+                    <div class="restore-bottom-right">
+                        <button id="btn-restore-apply" class="btn-save">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS OVERLAY PANEL -->
+            <div id="settings-panel" class="settings-panel">
+                <div class="settings-header">
+                    <span class="settings-title">Settings</span>
+                </div>
+                <div class="settings-content">
+                    <div class="setting-item">
+                        <label for="setting-patterns" class="setting-label">Content Exclusion Patterns</label>
+                        <span class="setting-desc">Glob patterns for files that are visible in the tree but have their content hidden by default (e.g. .env, *.lock).</span>
+                        <textarea id="setting-patterns" class="setting-textarea" spellcheck="false" placeholder=".env*, package-lock.json, ..."></textarea>
+                    </div>
+                    <div class="setting-item">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="setting-exclude-tree">
+                            <div class="checkbox-text">
+                                <span class="checkbox-title">Hide Excluded Files from Tree</span>
+                                <span class="checkbox-desc">If checked, files matching the patterns above will be completely removed from the file list.</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="setting-external-icons">
+                            <div class="checkbox-text">
+                                <span class="checkbox-title">Use External Material Icons</span>
+                                <span class="checkbox-desc">Fetch icons from unpkg.com. Requires internet connection. Default is offline SVG icons.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="settings-footer">
+                    <button id="btn-save-settings" class="btn-save">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script nonce="NONCE_PLACEHOLDER" type="module" src="JS_URI"></script>
+</body>
+</html>

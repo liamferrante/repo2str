@@ -1,0 +1,110 @@
+/* Tree-panel toolbar: search, toggles, filter drawer. */
+
+.panel-toolbar {
+    flex: 0 0 auto;
+    padding: var(--toolbar-padding);
+    background-color: var(--vscode-sideBar-background);
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+}
+
+.search-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.search-input {
+    width: 100%;
+    background-color: var(--input-bg);
+    color: var(--input-fg);
+    border: 1px solid var(--input-border);
+    padding:
+        calc(var(--space-1) / 2)
+        calc((2 * var(--ui-control-sm)) + (3 * var(--space-1)))
+        calc(var(--space-1) / 2)
+        var(--space-1);
+    font-size: var(--text-md);
+    outline: none;
+    height: var(--ui-control-h);
+    border-radius: var(--radius-sm);
+}
+
+.search-input.error {
+    border-color: var(--vscode-errorForeground);
+}
+
+.search-controls {
+    position: absolute;
+    right: var(--space-1);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: var(--space-1);
+    height: var(--ui-control-sm);
+    align-items: center;
+}
+
+.toggle-btn {
+    appearance: none;
+    width: var(--ui-control-sm);
+    height: var(--ui-control-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-xs);
+    border-radius: var(--radius-md);
+    color: var(--vscode-input-placeholderForeground);
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 0;
+}
+
+.toggle-btn:hover {
+    background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+.toggle-btn.active {
+    background-color: var(--vscode-inputOption-activeBackground);
+    color: var(--vscode-inputOption-activeForeground);
+    border-color: var(--vscode-inputOption-activeBorder);
+}
+
+.filter-drawer {
+    background-color: var(--vscode-sideBar-background);
+    border-bottom: 1px solid var(--vscode-widget-border);
+    padding: var(--space-2) var(--space-3);
+    overflow-y: auto;
+    max-height: var(--ui-filter-max-h);
+    display: none;
+}
+
+.filter-drawer.visible {
+    display: block;
+}
+
+.filter-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+}
+
+.filter-item {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.filter-item.binary-filter .binary-label {
+    margin-right: var(--space-1);
+}
+
+.filter-item input[type="checkbox"] {
+    margin: 0 var(--space-1) 0 0;
+    cursor: pointer;
+}

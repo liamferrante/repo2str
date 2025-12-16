@@ -1,0 +1,42 @@
+/* Main layout containers and split view. */
+
+.main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+}
+
+.tree-panel {
+    width: var(--ui-tree-w);
+    min-width: var(--ui-tree-min-w);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: relative;
+    overflow-x: auto;
+}
+
+.resizer {
+    width: var(--ui-resizer-w);
+    cursor: col-resize;
+    background: transparent;
+    border-right: 1px solid var(--vscode-widget-border);
+    flex-shrink: 0;
+    z-index: 5;
+}
+
+.resizer:hover {
+    border-right-color: var(--focus-border);
+}
+
+.output-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--vscode-editor-background);
+    position: relative;
+    min-width: var(--ui-output-min-w);
+    overflow: hidden;
+}

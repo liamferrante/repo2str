@@ -1,0 +1,156 @@
+/* Prompt + output area + footers. */
+
+.prompt-container {
+    padding: calc(var(--space-3) / 2) var(--space-4);
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;
+    transition: flex-basis 0.2s ease-in-out;
+    z-index: 20;
+}
+
+.prompt-wrapper {
+    display: flex;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm);
+    min-height: var(--ui-control-h);
+    position: relative;
+    --prompt-controls-w: calc((2 * var(--ui-control-sm)) + var(--space-1));
+    --prompt-scrollbar-reserve: var(--space-4);
+}
+
+.prompt-input {
+    flex: 1;
+    background: transparent;
+    color: var(--input-fg);
+    border: none;
+    padding:
+        calc(var(--space-3) / 4)
+        calc(var(--prompt-controls-w) + var(--prompt-scrollbar-reserve) + var(--space-2))
+        calc(var(--space-3) / 4)
+        var(--space-2);
+    font-size: var(--text-md);
+    outline: none;
+    resize: none;
+    font-family: inherit;
+    line-height: 1.4;
+    height: var(--ui-control-h);
+    min-height: var(--ui-control-h);
+    overflow-y: auto;
+    min-width: 0;
+    scrollbar-gutter: stable;
+}
+
+.prompt-container.expanded {
+    flex: 0 0 50%;
+}
+
+.prompt-container.expanded .prompt-wrapper {
+    height: 100%;
+}
+
+.prompt-controls {
+    position: absolute;
+    right: calc(var(--space-1) + var(--prompt-scrollbar-reserve));
+    top: calc(var(--space-1) / 2);
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    height: var(--ui-control-sm);
+}
+
+.input-action-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0;
+    width: var(--ui-control-sm);
+    height: var(--ui-control-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    color: var(--vscode-icon-foreground);
+    transition: background-color 0.1s;
+}
+
+.input-action-btn:hover {
+    background-color: var(--vscode-toolbar-hoverBackground);
+    color: var(--vscode-foreground);
+}
+
+.arrow-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+}
+
+.input-action-btn.expanded .arrow-icon {
+    transform: rotate(90deg);
+}
+
+textarea#output-box {
+    width: 100%;
+    height: 100%;
+    border: none;
+    resize: none;
+    padding: var(--space-3) var(--space-4);
+    background: transparent;
+    color: var(--vscode-editor-foreground);
+    outline: none;
+    font-family: var(--vscode-editor-font-family);
+    font-size: var(--text-md);
+    line-height: 1.5;
+    z-index: 2;
+    position: relative;
+    border-top: 1px solid var(--vscode-widget-border);
+}
+
+.stats-footer,
+.output-footer {
+    padding: calc(var(--space-3) / 2) var(--space-3);
+    height: var(--ui-header-h);
+    border-top: 1px solid var(--vscode-widget-border);
+    font-size: var(--text-xs);
+    display: flex;
+    align-items: center;
+    background-color: var(--vscode-sideBar-background);
+    flex: 0 0 auto;
+}
+
+.stats-footer {
+    justify-content: space-between;
+}
+
+.output-footer {
+    justify-content: center;
+}
+
+.stat-value {
+    font-weight: bold;
+}
+
+.stat-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.stat-group svg {
+    opacity: 0.8;
+}
+
+.stat-separator {
+    margin: 0 var(--space-2);
+    opacity: 0.3;
+}
+
+#stats-left {
+    display: flex;
+    align-items: center;
+}

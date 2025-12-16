@@ -1,0 +1,110 @@
+/* Shared components: buttons, toasts, spinners. */
+
+button {
+    background-color: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+    border: none;
+    padding: 0 var(--space-3);
+    cursor: pointer;
+    font-size: var(--text-sm);
+    height: var(--ui-control-h);
+    border-radius: var(--radius-sm);
+    font-weight: 400;
+}
+
+button:hover {
+    background-color: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button.secondary {
+    background-color: var(--vscode-button-secondaryBackground);
+    color: var(--vscode-button-secondaryForeground);
+}
+
+button.icon-only-btn,
+button.icon-btn {
+    background: transparent;
+    padding: 0;
+    width: var(--ui-control-h);
+    height: var(--ui-control-h);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-md);
+}
+
+button.icon-only-btn:hover,
+button.icon-btn:hover {
+    background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+button.danger {
+    background-color: var(--danger-bg);
+    color: var(--danger-fg);
+}
+
+button.icon-btn.active {
+    background-color: var(--vscode-inputOption-activeBackground);
+    color: var(--vscode-inputOption-activeForeground);
+    border: 1px solid var(--vscode-inputOption-activeBorder);
+}
+
+button.icon-only-btn.active {
+    background-color: var(--vscode-inputOption-activeBackground);
+    color: var(--vscode-inputOption-activeForeground);
+    border: 1px solid var(--vscode-inputOption-activeBorder);
+}
+
+.close-btn {
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    padding: 0;
+    width: var(--ui-control-sm);
+    height: var(--ui-control-sm);
+    border-radius: var(--radius-md);
+}
+
+.close-btn:hover {
+    background: transparent;
+    color: var(--vscode-foreground);
+}
+
+.toast {
+    position: fixed;
+    bottom: calc(var(--space-6) + var(--space-4));
+    left: 50%;
+    transform: translate(-50%, 10px);
+    background: var(--vscode-notifications-background);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--vscode-notifications-border);
+    opacity: 0;
+    transition: 0.3s;
+    pointer-events: none;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 8px var(--shadow-elev-1);
+    z-index: 100;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.spinner {
+    border: 2px solid var(--vscode-widget-border);
+    border-top: 2px solid var(--vscode-progressBar-background);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
