@@ -83,15 +83,119 @@
     color: var(--vscode-foreground);
 }
 
+.find-bar {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-6);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space-1) / 2);
+    height: var(--ui-control-h);
+    padding: calc(var(--space-1) / 2);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 2px 8px var(--shadow-elev-1);
+}
+
+.output-actions {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-6);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space-1) / 2);
+    padding: calc(var(--space-1) / 2);
+    background: color-mix(in srgb, var(--input-bg) 92%, transparent);
+    border: 1px solid color-mix(in srgb, var(--input-border) 90%, transparent);
+    border-radius: var(--radius-md);
+    box-shadow: 0 2px 8px var(--shadow-elev-1);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.find-bar.no-matches {
+    border-color: var(--vscode-errorForeground);
+}
+
+.find-left {
+    width: 240px;
+    display: flex;
+    align-items: center;
+}
+
+.find-input {
+    height: calc(var(--ui-control-h) - var(--space-1));
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--input-fg);
+    padding: 0 var(--space-2);
+    font-size: var(--text-md);
+    flex: 1;
+    min-width: 0;
+}
+
+.find-input::placeholder {
+    color: var(--vscode-input-placeholderForeground);
+}
+
+.find-count {
+    font-size: var(--text-xs);
+    color: var(--vscode-descriptionForeground);
+    min-width: 48px;
+    text-align: right;
+    padding-right: var(--space-1);
+    font-feature-settings: "tnum";
+}
+
+.find-divider {
+    width: 1px;
+    align-self: stretch;
+    background-color: var(--input-border);
+    opacity: 0.9;
+    margin: 0 var(--space-1);
+}
+
+.find-nav-btn.prev .ui-icon {
+    transform: rotate(180deg);
+}
+
+.find-overlay {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: var(--space-3) var(--space-4);
+}
+
+.find-overlay-content {
+    font-family: var(--vscode-editor-font-family);
+    font-size: var(--text-md);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    color: transparent;
+}
+
+.find-overlay-content mark {
+    background: var(--vscode-editor-findMatchHighlightBackground, rgba(234, 214, 0, 0.25));
+    color: transparent;
+}
+
+.find-overlay-content mark.current {
+    background: var(--vscode-editor-findMatchBackground, rgba(234, 214, 0, 0.5));
+}
+
 .arrow-icon {
     display: flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.2s;
-}
-
-.input-action-btn.expanded .arrow-icon {
-    transform: rotate(90deg);
 }
 
 textarea#output-box {
@@ -141,8 +245,17 @@ textarea#output-box {
     gap: var(--space-1);
 }
 
+.stat-group span {
+    font-weight: 700;
+}
+
 .stat-group svg {
     opacity: 0.8;
+}
+
+.stat-group img {
+    opacity: 0.8;
+    display: block;
 }
 
 .stat-separator {

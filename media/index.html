@@ -12,9 +12,9 @@
         <h2 class="header-title">📦 CONTEXT MANAGER</h2>
         <div class="controls">
             <select id="format-select" class="format-select" title="Output Format">
-                <option value="xml" selected>XML</option>
+                <option value="xml">XML</option>
                 <option value="markdown">Markdown</option>
-                <option value="basic">Basic</option>
+                <option value="basic" selected>Basic</option>
             </select>
             
             <div class="action-btn-container">
@@ -25,27 +25,23 @@
             <div class="toolbar-separator"></div>
             
             <button id="btn-download" class="icon-only-btn" disabled title="Download Output">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <img data-icon="download" width="16" height="16" alt="">
             </button>
             
             <button id="btn-copy" class="icon-only-btn" disabled title="Copy to Clipboard">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <img data-icon="copy" width="16" height="16" alt="">
             </button>
             
             <button id="btn-clear" class="icon-only-btn" disabled title="Clear Output">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <img data-icon="trash" width="16" height="16" alt="">
             </button>
 
             <button id="btn-restore" class="icon-only-btn" disabled title="Restore from Output">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="23 4 23 10 17 10"></polyline>
-                    <polyline points="1 20 1 14 7 14"></polyline>
-                    <path d="M3.51 9a9 9 0 0 1 14.13-3.36L23 10M1 14l5.37 4.36A9 9 0 0 0 20.49 15"></path>
-                </svg>
+                <img data-icon="restore" width="16" height="16" alt="">
             </button>
             
             <button id="btn-settings" class="icon-btn" type="button" title="Settings">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <img data-icon="settings-gear" width="16" height="16" alt="">
             </button>
         </div>
     </div>
@@ -56,28 +52,27 @@
                 <div class="search-container">
                     <input type="text" id="search-input" class="search-input" placeholder="Search..." autocomplete="off">
                     <div class="search-controls">
-                        <button id="regex-toggle" class="toggle-btn" type="button" title="Use Regular Expression">.*</button>
-                        <button id="glob-toggle" class="toggle-btn" type="button" title="Use Glob Pattern">{}</button>
+                        <button id="regex-toggle" class="toggle-btn" type="button" title="Use Regular Expression">
+                            <img data-icon="regex" width="14" height="14" alt="">
+                        </button>
+                        <button id="glob-toggle" class="toggle-btn" type="button" title="Use Glob Pattern">
+                            <img data-icon="json" width="14" height="14" alt="">
+                        </button>
                     </div>
                 </div>
                 
                 <button id="btn-toggle-gitignore" class="icon-btn active" type="button" title="Toggle .gitignore rules">
-                    <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="none">
-                        <path d="M29.472,14.753,17.247,2.528a1.8,1.8,0,0,0-2.55,0L12.158,5.067l3.22,3.22a2.141,2.141,0,0,1,2.712,2.73l3.1,3.1a2.143,2.143,0,1,1-1.285,1.21l-2.895-2.895v7.617a2.141,2.141,0,1,1-1.764-.062V12.3a2.146,2.146,0,0,1-1.165-2.814L10.911,6.314,2.528,14.7a1.8,1.8,0,0,0,0,2.551L14.753,29.472a1.8,1.8,0,0,0,2.55,0L29.472,17.3a1.8,1.8,0,0,0,0-2.551" fill="currentColor" opacity="0.8"/>
-                        <path d="M12.158,5.067l3.22,3.22a2.141,2.141,0,0,1,2.712,2.73l3.1,3.1a2.143,2.143,0,1,1-1.285,1.21l-2.895-2.895v7.617a2.141,2.141,0,1,1-1.764-.062V12.3a2.146,2.146,0,0,1-1.165-2.814L10.911,6.314" fill="var(--vscode-editor-background)"/>
-                    </svg>
+                    <img data-icon="git-ignore" width="16" height="16" alt="">
                 </button>
 
                 <button id="btn-git-mod" class="icon-btn" title="Select Git Modified/Staged Files">
-                    <svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-                        <path d="M21.007 8.222A3.738 3.738 0 0 0 15.045 5.2a3.737 3.737 0 0 0 1.156 6.583 2.988 2.988 0 0 1-2.668 1.67h-2.99a4.456 4.456 0 0 0-2.989 1.165V7.4a3.737 3.737 0 1 0-1.494 0v9.117a3.776 3.776 0 1 0 1.816.099 2.99 2.99 0 0 1 2.668-1.667h2.99a4.484 4.484 0 0 0 4.223-3.039 3.736 3.736 0 0 0 3.25-3.687zM4.565 3.738a2.242 2.242 0 1 1 4.484 0 2.242 2.242 0 0 1-4.484 0zm4.484 16.441a2.242 2.242 0 1 1-4.484 0 2.242 2.242 0 0 1 4.484 0zm8.221-9.715a2.242 2.242 0 1 1 0-4.485 2.242 2.242 0 0 1 0 4.485z"/>
-                    </svg>
+                    <img data-icon="source-control" width="16" height="16" alt="">
                 </button>
                 <button id="btn-toggle-filter" class="icon-btn" type="button" title="Filter by File Type">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+                    <img data-icon="filter" width="16" height="16" alt="">
                 </button>
                 <button id="btn-export" class="icon-btn" disabled title="Export selected files to ZIP">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <img data-icon="export" width="16" height="16" alt="">
                 </button>
             </div>
 
@@ -109,20 +104,20 @@
                     <textarea id="prompt-input" rows="1" class="prompt-input" placeholder="Optional: Prepend Instructions (e.g. 'Create a README.md for the following repo:')" autocomplete="off"></textarea>
                     <div class="prompt-controls">
                         <button id="btn-clear-prompt" class="input-action-btn" type="button" title="Clear Prompt">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            <img data-icon="close" width="14" height="14" alt="">
                         </button>
                         <button id="btn-expand-prompt" class="input-action-btn" type="button" title="Toggle Expanded View">
                             <div class="arrow-icon">
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.072 8.024L5.715 3.667l.618-.62L11 7.716v.618L6.333 13l-.618-.619 4.357-4.357z"/></svg>
+                                <img data-icon="chevron-right" width="16" height="16" alt="">
                             </div>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- GENERATION PROGRESS OVERLAY -->
-            <div id="gen-progress-overlay" class="hidden">
-                <div class="progress-container">
+	            <!-- GENERATION PROGRESS OVERLAY -->
+	            <div id="gen-progress-overlay" class="hidden">
+	                <div class="progress-container">
                     <div id="gen-progress-title">Generating Context</div>
 
                     <div class="progress-stage">
@@ -134,13 +129,49 @@
                             <span id="gen-count">Initializing...</span>
                         </div>
                     </div>
-                </div>
-            </div>
-            
-            <textarea id="output-box" spellcheck="false"></textarea>
+	                </div>
+	            </div>
 
-            <!-- GUIDE OVERLAY -->
-            <div id="guide-overlay" class="guide-overlay">
+	            <!-- OUTPUT ACTIONS (top-right of output) -->
+	            <div id="output-actions" class="output-actions" aria-label="Output actions">
+	                <button id="btn-output-search" class="icon-btn" type="button" title="Search (Ctrl/Cmd+F)">
+	                    <img data-icon="search" width="16" height="16" alt="">
+	                </button>
+	                <button id="btn-output-undo" class="icon-btn" type="button" title="Undo (Ctrl/Cmd+Z)" disabled>
+	                    <img data-icon="undo" width="16" height="16" alt="">
+	                </button>
+	                <button id="btn-output-redo" class="icon-btn" type="button" title="Redo (Ctrl/Cmd+Y)" disabled>
+	                    <img data-icon="redo" width="16" height="16" alt="">
+	                </button>
+	            </div>
+	            
+	            <!-- OUTPUT FIND BAR (Ctrl/Cmd+F) -->
+	            <div id="output-find-bar" class="find-bar hidden" role="dialog" aria-label="Find in output">
+	                <div class="find-left">
+	                    <input id="output-find-input" class="find-input" type="text" placeholder="Find..." autocomplete="off">
+	                    <span id="output-find-count" class="find-count">0/0</span>
+	                </div>
+	                <span class="find-divider" aria-hidden="true"></span>
+	                <button id="output-find-prev" class="input-action-btn find-nav-btn prev" type="button" title="Previous match">
+	                    <img data-icon="chevron-down" width="14" height="14" alt="">
+	                </button>
+	                <button id="output-find-next" class="input-action-btn find-nav-btn next" type="button" title="Next match">
+	                    <img data-icon="chevron-down" width="14" height="14" alt="">
+	                </button>
+	                <button id="output-find-close" class="input-action-btn find-nav-btn" type="button" title="Close">
+	                    <img data-icon="close" width="14" height="14" alt="">
+	                </button>
+	            </div>
+
+	            <!-- FIND HIGHLIGHT OVERLAY (mirrors output text; used to keep match highlighting visible) -->
+	            <div id="output-find-overlay" class="find-overlay hidden" aria-hidden="true">
+	                <div id="output-find-overlay-content" class="find-overlay-content"></div>
+	            </div>
+
+	            <textarea id="output-box" spellcheck="false"></textarea>
+
+	            <!-- GUIDE OVERLAY -->
+	            <div id="guide-overlay" class="guide-overlay">
                 <div class="guide-content">
                     <h3>How to use Context Manager 📦</h3>
                     <div class="guide-item">
@@ -209,28 +240,28 @@
                         <span class="setting-desc">Glob patterns for files that are visible in the tree but have their content hidden by default (e.g. .env, *.lock).</span>
                         <textarea id="setting-patterns" class="setting-textarea" spellcheck="false" placeholder=".env*, package-lock.json, ..."></textarea>
                     </div>
-                    <div class="setting-item">
-                        <label class="checkbox-row">
-                            <input type="checkbox" id="setting-exclude-tree">
-                            <div class="checkbox-text">
-                                <span class="checkbox-title">Hide Excluded Files from Tree</span>
-                                <span class="checkbox-desc">If checked, files matching the patterns above will be completely removed from the file list.</span>
-                            </div>
-                        </label>
-                    </div>
-                    <div class="setting-item">
-                        <label class="checkbox-row">
-                            <input type="checkbox" id="setting-external-icons">
-                            <div class="checkbox-text">
-                                <span class="checkbox-title">Use External Material Icons</span>
-                                <span class="checkbox-desc">Fetch icons from unpkg.com. Requires internet connection. Default is offline SVG icons.</span>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-                <div class="settings-footer">
-                    <button id="btn-save-settings" class="btn-save">Save</button>
-                </div>
+	                    <div class="setting-item">
+	                        <label class="checkbox-row">
+	                            <input type="checkbox" id="setting-exclude-tree">
+	                            <div class="checkbox-text">
+	                                <span class="checkbox-title">Hide Excluded Files from Tree</span>
+	                                <span class="checkbox-desc">If checked, files matching the patterns above will be completely removed from the file list.</span>
+	                            </div>
+	                        </label>
+	                    </div>
+	                    <div class="setting-item">
+	                        <label class="checkbox-row">
+	                            <input type="checkbox" id="setting-external-icons" checked>
+	                            <div class="checkbox-text">
+	                                <span class="checkbox-title">Use External Material Icons</span>
+	                                <span class="checkbox-desc">Fetch richer file/folder icons for the tree from unpkg.com. Requires internet connection.</span>
+	                            </div>
+	                        </label>
+	                    </div>
+	                </div>
+	                <div class="settings-footer">
+	                    <button id="btn-save-settings" class="btn-save">Save</button>
+	                </div>
             </div>
         </div>
     </div>

@@ -2,7 +2,18 @@
   "name": "repo2str",
   "displayName": "REPO2STR",
   "description": "Pack repository context for LLMs",
-  "version": "0.3.0",
+  "icon": "media/repo2str.png",
+  "version": "0.5.0",
+  "publisher": "liamferrante",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/liamferrante/repo2str.git"
+  },
+  "bugs": {
+    "url": "https://github.com/liamferrante/repo2str/issues"
+  },
+  "homepage": "https://github.com/liamferrante/repo2str#readme",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -47,6 +58,7 @@
             "go.sum",
             "Cargo.lock",
             "poetry.lock",
+            "uv.lock",
             "Pipfile.lock",
             "Gemfile.lock",
             "composer.lock",
@@ -61,8 +73,8 @@
         },
         "repo2str.useExternalIcons": {
           "type": "boolean",
-          "default": false,
-          "description": "Use external Material Design icons (requires internet connection)."
+          "default": true,
+          "description": "Use External Material Icons for the tree/side menu (requires internet connection)."
         }
       }
     }

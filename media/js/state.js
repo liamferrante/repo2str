@@ -4,7 +4,7 @@ export class StateStore {
         this.flatList = []; // Flattened visible list for virtual scrolling
         this.sortState = { column: 'name', direction: 'asc' }; 
         this.settings = {
-            useExternalIcons: false,
+            useExternalIcons: true,
             excludeHiddenFromTree: false
         };
         this.previousText = "";

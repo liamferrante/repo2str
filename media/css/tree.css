@@ -135,14 +135,11 @@
     background-color: var(--vscode-toolbar-hoverBackground);
 }
 
-.arrow-wrapper svg {
+.arrow-wrapper svg,
+.arrow-wrapper img {
     width: var(--icon-md);
     height: var(--icon-md);
-    transition: transform 0.1s;
-}
-
-.arrow-wrapper.expanded svg {
-    transform: rotate(90deg);
+    display: block;
 }
 
 .arrow-spacer {
@@ -201,6 +198,7 @@
     opacity: 0.6;
     margin-right: var(--space-2);
     text-align: right;
+    font-weight: 700;
     font-feature-settings: "tnum";
     white-space: nowrap;
     flex: 0 0 auto;
@@ -226,6 +224,13 @@
     opacity: 0.6;
     border-radius: var(--radius-md);
     color: var(--vscode-icon-foreground);
+}
+
+.toggle-content-btn svg,
+.toggle-content-btn img {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    display: block;
 }
 
 .toggle-content-btn:hover {

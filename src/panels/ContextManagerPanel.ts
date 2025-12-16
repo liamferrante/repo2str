@@ -132,7 +132,7 @@ export class ContextManagerPanel {
         return {
             contentExclusionPatterns: config.get('contentExclusionPatterns') || [],
             excludeHiddenFromTree: config.get('excludeHiddenFromTree') || false,
-            useExternalIcons: config.get('useExternalIcons') || false
+            useExternalIcons: config.get('useExternalIcons', true)
         };
     }
 
@@ -179,7 +179,7 @@ export class ContextManagerPanel {
         try {
             const text = (data?.text && typeof data.text === 'string') ? data.text : '';
             if (!text) {return;}
-            const format = (data?.format === 'markdown' || data?.format === 'basic' || data?.format === 'xml') ? data.format : 'xml';
+            const format = (data?.format === 'markdown' || data?.format === 'basic' || data?.format === 'xml') ? data.format : 'basic';
 
             const ext = format === 'markdown' ? 'md' : (format === 'xml' ? 'xml' : 'txt');
 

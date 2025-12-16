@@ -1,6 +1,6 @@
 # REPO2STR: Secure Context Manager for VS Code
 
-[![Version](https://img.shields.io/badge/version-0.3.0-blue.svg)](https://marketplace.visualstudio.com/)
+[![Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](https://marketplace.visualstudio.com/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Security](https://img.shields.io/badge/Security-Hardened-shield.svg)]()
 

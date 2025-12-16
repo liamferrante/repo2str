@@ -5,8 +5,10 @@ import { showToast, updateTotalTokens } from './utils.js';
 import { vscode } from './vscodeApi.js';
 import { hideProgressOverlay, updateProgressOverlay } from './progressOverlay.js';
 import { handleRestoreApplyResult, handleRestorePreviewResult, handleRestoreProgress, initializeRestorePanel } from './restorePanel.js';
+import { hydrateIcons } from './icons.js';
 
 // --- INITIALIZE ---
+hydrateIcons();
 initializeEventListeners();
 initVirtualScroll(); // Initialize scroll listener
 initializeRestorePanel();
@@ -153,17 +155,17 @@ window.addEventListener('message', event => {
                 // don't "suddenly" flip to indeterminate on the first user click.
                 updateParentFolders();
 
-                if (message.settings) {
-                    store.settings = message.settings;
-                    const patArea = document.getElementById('setting-patterns');
-                    if (patArea) patArea.value = (message.settings.contentExclusionPatterns || []).join(', ');
+	                if (message.settings) {
+	                    store.settings = message.settings;
+	                    const patArea = document.getElementById('setting-patterns');
+	                    if (patArea) patArea.value = (message.settings.contentExclusionPatterns || []).join(', ');
 
-                    const cbTree = document.getElementById('setting-exclude-tree');
-                    if (cbTree) cbTree.checked = message.settings.excludeHiddenFromTree;
+	                    const cbTree = document.getElementById('setting-exclude-tree');
+	                    if (cbTree) cbTree.checked = message.settings.excludeHiddenFromTree;
 
-                    const cbIcons = document.getElementById('setting-external-icons');
-                    if (cbIcons) cbIcons.checked = message.settings.useExternalIcons;
-                }
+	                    const cbIcons = document.getElementById('setting-external-icons');
+	                    if (cbIcons) cbIcons.checked = message.settings.useExternalIcons !== false;
+	                }
 
 	                // Initial render: Setup the DOM structure for virtual scroll
 	                const treeRoot = document.getElementById('tree-root');
@@ -291,6 +293,7 @@ function endGeneration(success) {
 
     updateStats();
     updateTotalTokens();
+    window.dispatchEvent(new Event('repo2str:output-updated'));
 }
 
 function handleGitStatusResult(modifiedPaths) {

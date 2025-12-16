@@ -3,6 +3,7 @@ import { sortAndRender, updateStats } from './treeRenderer.js';
 import { cssPx, globToRegex, showToast, updateTotalTokens } from './utils.js';
 import { vscode } from './vscodeApi.js';
 import { resetProgressOverlay } from './progressOverlay.js';
+import { iconUrl } from './icons.js';
 
 export function initializeEventListeners() {
     // --- SEARCH ---
@@ -409,6 +410,7 @@ export function initializeEventListeners() {
 
         updateTotalTokens();
         updateStats();
+        window.dispatchEvent(new Event('repo2str:output-updated'));
     });
 
     // Download should save what the user currently sees (no regeneration).
@@ -419,7 +421,7 @@ export function initializeEventListeners() {
 
         // Use format only to suggest extension/filters on save dialog
         const formatEl = document.getElementById('format-select');
-        const format = formatEl instanceof HTMLSelectElement ? formatEl.value : 'xml';
+        const format = formatEl instanceof HTMLSelectElement ? formatEl.value : 'basic';
 
         vscode.postMessage({ command: 'downloadOutput', data: { text, format } });
     });
@@ -454,6 +456,12 @@ export function initializeEventListeners() {
         const nextHeight = Math.min(Math.max(promptInput.scrollHeight, minHeight), maxHeight);
         promptInput.style.height = `${nextHeight}px`;
         promptInput.style.overflowY = 'auto';
+
+        positionOutputActions();
+        if (!isFindVisible()) return;
+        positionFindBar();
+        positionFindOverlay();
+        syncFindOverlayScroll();
     };
 
     btnClearPrompt?.addEventListener('click', () => {
@@ -467,6 +475,17 @@ export function initializeEventListeners() {
         const expanded = promptContainer.classList.toggle('expanded');
         btnExpandPrompt.classList.toggle('expanded', expanded);
 
+        const iconEl = btnExpandPrompt.querySelector('[data-icon]');
+        if (iconEl instanceof HTMLElement) {
+            const name = expanded ? 'chevron-down' : 'chevron-right';
+            iconEl.dataset.icon = name;
+            if (iconEl instanceof HTMLImageElement) {
+                iconEl.src = iconUrl(name);
+            } else {
+                iconEl.style.setProperty('--ui-icon-url', `url("${iconUrl(name)}")`);
+            }
+        }
+
         resizePromptToContent();
     });
 
@@ -476,7 +495,400 @@ export function initializeEventListeners() {
 
     requestAnimationFrame(() => resizePromptToContent());
 
-    document.getElementById('output-box')?.addEventListener('input', (e) => {
+    // --- OUTPUT FIND (Ctrl/Cmd+F) ---
+    const outputBox = document.getElementById('output-box');
+    const findBar = document.getElementById('output-find-bar');
+    const findInput = document.getElementById('output-find-input');
+    const findCount = document.getElementById('output-find-count');
+    const findPrev = document.getElementById('output-find-prev');
+    const findNext = document.getElementById('output-find-next');
+    const findClose = document.getElementById('output-find-close');
+    const findOverlay = document.getElementById('output-find-overlay');
+    const findOverlayContent = document.getElementById('output-find-overlay-content');
+    const outputActions = document.getElementById('output-actions');
+    const btnOutputSearch = document.getElementById('btn-output-search');
+    const btnOutputUndo = document.getElementById('btn-output-undo');
+    const btnOutputRedo = document.getElementById('btn-output-redo');
+
+    const findState = {
+        query: '',
+        matches: [],
+        index: -1,
+    };
+
+    const isFindVisible = () => !!findBar && !findBar.classList.contains('hidden');
+
+    const computeOutputRightPad = () => {
+        if (!(outputBox instanceof HTMLTextAreaElement)) return cssPx('--space-4', 16);
+        const desiredGap = cssPx('--space-3', 12);
+        const minRight = cssPx('--space-4', 16);
+        const scrollbarW = Math.max(0, outputBox.offsetWidth - outputBox.clientWidth);
+        return Math.max(minRight, scrollbarW + desiredGap);
+    };
+
+    const syncOutputUndoRedo = () => {
+        if (!(btnOutputUndo instanceof HTMLButtonElement)) return;
+        if (!(btnOutputRedo instanceof HTMLButtonElement)) return;
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+
+        const activeEl = document.activeElement;
+        const shouldRestoreFocus = activeEl instanceof HTMLElement && activeEl !== outputBox;
+
+        const selectionStart = outputBox.selectionStart;
+        const selectionEnd = outputBox.selectionEnd;
+        const scrollTop = outputBox.scrollTop;
+        const scrollLeft = outputBox.scrollLeft;
+
+        if (shouldRestoreFocus) {
+            try { outputBox.focus({ preventScroll: true }); } catch { outputBox.focus(); }
+        }
+
+        let canUndo = false;
+        let canRedo = false;
+        try { canUndo = document.queryCommandEnabled('undo'); } catch { /* noop */ }
+        try { canRedo = document.queryCommandEnabled('redo'); } catch { /* noop */ }
+
+        btnOutputUndo.disabled = !canUndo;
+        btnOutputRedo.disabled = !canRedo;
+
+        try { outputBox.setSelectionRange(selectionStart, selectionEnd); } catch { /* noop */ }
+        outputBox.scrollTop = scrollTop;
+        outputBox.scrollLeft = scrollLeft;
+
+        if (shouldRestoreFocus) {
+            try { activeEl.focus({ preventScroll: true }); } catch { activeEl.focus(); }
+        }
+    };
+
+    const positionOutputActions = () => {
+        if (!(outputActions instanceof HTMLElement)) return;
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        const topPad = cssPx('--space-2', 8);
+        const rightPad = computeOutputRightPad();
+        outputActions.style.top = `${outputBox.offsetTop + topPad}px`;
+        outputActions.style.right = `${rightPad}px`;
+    };
+
+    const positionFindBar = () => {
+        if (!(findBar instanceof HTMLElement)) return;
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        const topPad = cssPx('--space-2', 8);
+        const rightPad = computeOutputRightPad();
+        const actionsWidth = outputActions instanceof HTMLElement ? outputActions.offsetWidth : 0;
+        const gapToActions = cssPx('--space-2', 8);
+        const findRight = rightPad + actionsWidth + gapToActions;
+        findBar.style.top = `${outputBox.offsetTop + topPad}px`;
+        findBar.style.right = `${findRight}px`;
+    };
+
+    const positionFindOverlay = () => {
+        if (!(findOverlay instanceof HTMLElement)) return;
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        const style = getComputedStyle(outputBox);
+        const borderTop = parseFloat(style.borderTopWidth) || 0;
+        const borderLeft = parseFloat(style.borderLeftWidth) || 0;
+        findOverlay.style.top = `${outputBox.offsetTop + borderTop}px`;
+        findOverlay.style.left = `${outputBox.offsetLeft + borderLeft}px`;
+        findOverlay.style.width = `${outputBox.clientWidth}px`;
+        findOverlay.style.height = `${outputBox.clientHeight}px`;
+    };
+
+    const syncFindOverlayScroll = () => {
+        if (!(findOverlayContent instanceof HTMLElement)) return;
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        findOverlayContent.style.transform = `translate(${-outputBox.scrollLeft}px, ${-outputBox.scrollTop}px)`;
+    };
+
+    const clearFindOverlay = () => {
+        if (findOverlay instanceof HTMLElement) findOverlay.classList.add('hidden');
+        if (findOverlayContent instanceof HTMLElement) findOverlayContent.textContent = '';
+    };
+
+    const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const computeMatches = (text, query) => {
+        const q = String(query || '');
+        if (!q) return [];
+        const out = [];
+        try {
+            const re = new RegExp(escapeRegExp(q), 'gi');
+            let m;
+            while ((m = re.exec(text)) !== null) {
+                out.push(m.index);
+                if (m.index === re.lastIndex) re.lastIndex += 1;
+            }
+        } catch {
+            return [];
+        }
+        return out;
+    };
+
+    const updateFindUi = () => {
+        if (!findCount) return;
+        const total = findState.matches.length;
+        const current = total === 0 ? 0 : Math.min(findState.index + 1, total);
+        findCount.innerText = `${current}/${total}`;
+        if (findBar) findBar.classList.toggle('no-matches', !!findState.query && total === 0);
+        if (findPrev instanceof HTMLButtonElement) findPrev.disabled = total === 0;
+        if (findNext instanceof HTMLButtonElement) findNext.disabled = total === 0;
+    };
+
+    const renderFindOverlay = () => {
+        if (!(findOverlay instanceof HTMLElement)) return;
+        if (!(findOverlayContent instanceof HTMLElement)) return;
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+
+        if (!isFindVisible() || !findState.query || findState.index < 0 || findState.matches.length === 0) {
+            clearFindOverlay();
+            return;
+        }
+
+        positionFindOverlay();
+        findOverlay.classList.remove('hidden');
+
+        const text = outputBox.value || '';
+        const total = findState.matches.length;
+        const safeIndex = ((findState.index % total) + total) % total;
+        const currentStart = findState.matches[safeIndex];
+        const currentEnd = currentStart + findState.query.length;
+
+        const maxMarks = 1500;
+        const maxCharsForAll = 250000;
+        const highlightAll = total <= maxMarks && text.length <= maxCharsForAll;
+
+        if (!highlightAll) {
+            const mark = document.createElement('mark');
+            mark.className = 'current';
+            mark.textContent = text.slice(currentStart, currentEnd);
+            findOverlayContent.replaceChildren(
+                document.createTextNode(text.slice(0, currentStart)),
+                mark,
+                document.createTextNode(text.slice(currentEnd))
+            );
+            syncFindOverlayScroll();
+            return;
+        }
+
+        const frag = document.createDocumentFragment();
+        let cursor = 0;
+        for (const start of findState.matches) {
+            const end = start + findState.query.length;
+            if (start < cursor) continue;
+            frag.appendChild(document.createTextNode(text.slice(cursor, start)));
+            const mark = document.createElement('mark');
+            mark.textContent = text.slice(start, end);
+            if (start === currentStart) mark.className = 'current';
+            frag.appendChild(mark);
+            cursor = end;
+        }
+        frag.appendChild(document.createTextNode(text.slice(cursor)));
+        findOverlayContent.replaceChildren(frag);
+        syncFindOverlayScroll();
+    };
+
+    const scrollTextareaToIndex = (ta, index) => {
+        if (!(ta instanceof HTMLTextAreaElement)) return;
+        const text = ta.value || '';
+        const clamped = Math.min(Math.max(index, 0), text.length);
+
+        const style = getComputedStyle(ta);
+        const lineHeight = parseFloat(style.lineHeight) || 18;
+        const paddingTop = parseFloat(style.paddingTop) || 0;
+
+        let lines = 0;
+        for (let i = 0; i < clamped; i += 1) {
+            if (text.charCodeAt(i) === 10) lines += 1; // '\n'
+        }
+
+        const caretTop = paddingTop + (lines * lineHeight);
+        const viewTop = ta.scrollTop;
+        const viewBottom = viewTop + ta.clientHeight;
+        if (caretTop < viewTop || caretTop > (viewBottom - lineHeight)) {
+            ta.scrollTop = Math.max(0, caretTop - (ta.clientHeight / 2));
+        }
+    };
+
+    const selectMatch = (matchIndex) => {
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        if (!findState.query) return;
+        if (!findState.matches.length) return;
+        const total = findState.matches.length;
+        const idx = ((matchIndex % total) + total) % total;
+        const start = findState.matches[idx];
+        const end = start + findState.query.length;
+        findState.index = idx;
+        try { outputBox.focus({ preventScroll: true }); } catch { outputBox.focus(); }
+        outputBox.setSelectionRange(start, end, 'forward');
+        scrollTextareaToIndex(outputBox, start);
+        if (findInput instanceof HTMLInputElement) {
+            try { findInput.focus({ preventScroll: true }); } catch { findInput.focus(); }
+        }
+        updateFindUi();
+        renderFindOverlay();
+    };
+
+    const refreshMatches = ({ jumpToFirst = false, select = true } = {}) => {
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        if (!(findInput instanceof HTMLInputElement)) return;
+
+        const q = findInput.value || '';
+        findState.query = q;
+        findState.matches = computeMatches(outputBox.value || '', q);
+
+        if (findState.matches.length === 0) {
+            findState.index = -1;
+            updateFindUi();
+            clearFindOverlay();
+            return;
+        }
+
+        if (jumpToFirst || findState.index < 0 || findState.index >= findState.matches.length) {
+            findState.index = 0;
+        }
+
+        if (select) {
+            selectMatch(findState.index);
+        } else {
+            updateFindUi();
+            renderFindOverlay();
+        }
+    };
+
+    const openFind = () => {
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        if (!(findInput instanceof HTMLInputElement)) return;
+        if (!findBar) return;
+
+        positionOutputActions();
+        positionFindBar();
+        findBar.classList.remove('hidden');
+        if (btnOutputSearch instanceof HTMLButtonElement) btnOutputSearch.classList.add('active');
+
+        const hasSelection = outputBox.selectionStart !== outputBox.selectionEnd;
+        if (hasSelection) {
+            const selected = outputBox.value.slice(outputBox.selectionStart, outputBox.selectionEnd);
+            const trimmed = (selected || '').trim();
+            if (trimmed && trimmed.length <= 120 && !trimmed.includes('\n')) {
+                findInput.value = trimmed;
+            }
+        }
+
+        findInput.focus();
+        findInput.select();
+        refreshMatches({ jumpToFirst: true, select: true });
+    };
+
+    const closeFind = () => {
+        if (!findBar) return;
+        findBar.classList.add('hidden');
+        clearFindOverlay();
+        if (btnOutputSearch instanceof HTMLButtonElement) btnOutputSearch.classList.remove('active');
+        if (outputBox instanceof HTMLTextAreaElement) outputBox.focus();
+    };
+
+    const toggleFind = () => {
+        if (isFindVisible()) closeFind();
+        else openFind();
+    };
+
+    window.addEventListener('resize', () => {
+        positionOutputActions();
+        if (!isFindVisible()) return;
+        positionFindBar();
+        positionFindOverlay();
+        syncFindOverlayScroll();
+    });
+
+    window.addEventListener('keydown', (e) => {
+        const isFind = (e.key === 'f' || e.key === 'F') && (e.ctrlKey || e.metaKey) && !e.altKey;
+        if (!isFind) return;
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        if (document.activeElement !== outputBox && document.activeElement !== findInput) return;
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFind();
+    }, true);
+
+    if (findInput instanceof HTMLInputElement) {
+        findInput.addEventListener('input', () => {
+            refreshMatches({ jumpToFirst: true, select: true });
+        });
+
+        findInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeFind();
+                return;
+            }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                selectMatch(findState.index + (e.shiftKey ? -1 : 1));
+            }
+        });
+    }
+
+    if (findPrev) {
+        findPrev.addEventListener('click', () => selectMatch(findState.index - 1));
+    }
+    if (findNext) {
+        findNext.addEventListener('click', () => selectMatch(findState.index + 1));
+    }
+    if (findClose) {
+        findClose.addEventListener('click', () => closeFind());
+    }
+
+    if (btnOutputSearch) {
+        btnOutputSearch.addEventListener('click', () => toggleFind());
+    }
+
+    const execOutputCommand = (command) => {
+        if (!(outputBox instanceof HTMLTextAreaElement)) return;
+        try { outputBox.focus({ preventScroll: true }); } catch { outputBox.focus(); }
+        try { document.execCommand(command); } catch { /* noop */ }
+        const guide = document.getElementById('guide-overlay');
+        if (guide) guide.classList.toggle('hidden', (outputBox.value || '').length > 0);
+        positionOutputActions();
+        if (isFindVisible()) positionFindBar();
+        syncOutputUndoRedo();
+        updateTotalTokens();
+        updateStats();
+        if (isFindVisible()) refreshMatches({ jumpToFirst: false, select: false });
+        if (isFindVisible() && findInput instanceof HTMLInputElement) {
+            try { findInput.focus({ preventScroll: true }); } catch { findInput.focus(); }
+        }
+    };
+
+    if (btnOutputUndo) {
+        btnOutputUndo.addEventListener('click', () => execOutputCommand('undo'));
+    }
+    if (btnOutputRedo) {
+        btnOutputRedo.addEventListener('click', () => execOutputCommand('redo'));
+    }
+
+    window.addEventListener('repo2str:output-updated', () => {
+        positionOutputActions();
+        syncOutputUndoRedo();
+        if (!isFindVisible()) return;
+        positionFindBar();
+        refreshMatches({ jumpToFirst: false, select: false });
+    });
+
+    outputBox?.addEventListener('scroll', () => {
+        if (isFindVisible()) syncFindOverlayScroll();
+    });
+
+    if (outputBox instanceof HTMLTextAreaElement && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+            positionOutputActions();
+            if (!isFindVisible()) return;
+            positionFindBar();
+            positionFindOverlay();
+            syncFindOverlayScroll();
+        });
+        ro.observe(outputBox);
+    }
+
+    outputBox?.addEventListener('input', (e) => {
         const target = e.target;
         if (!(target instanceof HTMLTextAreaElement)) return;
         const val = target.value;
@@ -488,6 +900,13 @@ export function initializeEventListeners() {
 
         updateTotalTokens();
         updateStats();
+
+        positionOutputActions();
+        syncOutputUndoRedo();
+        if (isFindVisible()) {
+            positionFindBar();
+            refreshMatches({ jumpToFirst: false, select: false });
+        }
     });
 
 }
