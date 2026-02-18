@@ -71,6 +71,9 @@
                 <button id="btn-toggle-filter" class="icon-btn" type="button" title="Filter by File Type">
                     <img data-icon="filter" width="16" height="16" alt="">
                 </button>
+                <button id="btn-refresh-tree" class="icon-btn" type="button" title="Refresh tree">
+                    <img data-icon="restore" width="16" height="16" alt="">
+                </button>
                 <button id="btn-export" class="icon-btn" disabled title="Export selected files to ZIP">
                     <img data-icon="export" width="16" height="16" alt="">
                 </button>
@@ -82,7 +85,8 @@
 
             <div class="tree-header">
                 <button class="col-name" id="col-name" type="button">Name <span class="sort-arrow"></span></button>
-                <button class="col-tokens" id="col-tokens" type="button">TOKENS <span class="sort-arrow"></span></button>
+                <button class="col-tokens" id="col-tokens" type="button" title="Sort by selected tokens. Display: selected (total).">TOKENS <span class="sort-arrow"></span></button>
+                <span class="col-eye" aria-hidden="true"></span>
             </div>
 
             <!-- VIRTUAL SCROLLER CONTAINER -->

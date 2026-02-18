@@ -108,6 +108,49 @@ function pumpRender() {
     requestAnimationFrame(step);
 }
 
+function snapshotTreeState(nodes) {
+    const map = new Map();
+    const walk = (arr) => {
+        (arr || []).forEach((n) => {
+            const key = n && typeof n.uri === 'string' ? n.uri : null;
+            if (key) {
+                map.set(key, {
+                    checked: !!n.checked,
+                    includeContent: !!n.includeContent,
+                    expanded: !!n.expanded
+                });
+            }
+            if (n && n.children) walk(n.children);
+        });
+    };
+    walk(nodes);
+    return map;
+}
+
+function applyTreeState(nodes, prevMap, nextKeys) {
+    const walk = (arr) => {
+        (arr || []).forEach((n) => {
+            const key = n && typeof n.uri === 'string' ? n.uri : null;
+            if (key) nextKeys.add(key);
+
+            const prev = key ? prevMap.get(key) : null;
+            if (prev) {
+                n.checked = prev.checked;
+                n.includeContent = prev.includeContent;
+                n.expanded = prev.expanded;
+            } else {
+                // New node: show it, but don't select it by default.
+                n.checked = false;
+                n.indeterminate = false;
+                n.expanded = false;
+            }
+
+            if (n && n.children) walk(n.children);
+        });
+    };
+    walk(nodes);
+}
+
 window.addEventListener('message', event => {
     const message = event.data;
     try {
@@ -145,11 +188,29 @@ window.addEventListener('message', event => {
                 break;
 
             case 'loadData':
-                store.reset();
-                const rootChildren = Array.isArray(message.data) ? message.data : [];
+                {
+                    const preserveState = !!message.preserveState;
+                    const prevMap = preserveState ? snapshotTreeState(store.fileTreeData) : null;
+                    const prevKeys = prevMap ? new Set(prevMap.keys()) : null;
 
-                // Store data model
-                store.fileTreeData = rootChildren;
+                    store.reset();
+                    const rootChildren = Array.isArray(message.data) ? message.data : [];
+
+                    // Store data model
+                    store.fileTreeData = rootChildren;
+
+                    if (preserveState && prevMap && prevKeys && prevKeys.size > 0) {
+                        const nextKeys = new Set();
+                        applyTreeState(store.fileTreeData, prevMap, nextKeys);
+
+                        let added = 0;
+                        for (const k of nextKeys) {if (!prevKeys.has(k)) added++;}
+
+                        let removed = 0;
+                        for (const k of prevKeys) {if (!nextKeys.has(k)) removed++;}
+
+                        showToast(`Refreshed (+${added}, -${removed})`);
+                    }
 
                 // IMPORTANT: derive folder checkbox states immediately so unrelated folders
                 // don't "suddenly" flip to indeterminate on the first user click.
@@ -171,7 +232,16 @@ window.addEventListener('message', event => {
 	                const treeRoot = document.getElementById('tree-root');
 	                if (treeRoot) treeRoot.innerHTML = '<div id="tree-phantom" class="tree-phantom"></div>';
 
-	                sortAndRender();
+                    const searchInput = document.getElementById('search-input');
+                    const hasSearch = searchInput instanceof HTMLInputElement && !!searchInput.value;
+                    if (hasSearch && typeof store.triggerSearchNow === 'function') {
+                        store.triggerSearchNow();
+                    } else {
+	                    sortAndRender();
+                        if (hasSearch && searchInput instanceof HTMLInputElement) {
+                            searchInput.dispatchEvent(new Event('input'));
+                        }
+                    }
 	                populateFilterMenu();
 
 	                const canGit = typeof message.canGit === 'boolean' ? message.canGit : !message.isSingleFile;
@@ -179,7 +249,27 @@ window.addEventListener('message', event => {
 
 	                if (message.isSingleFile) document.getElementById('btn-generate')?.click();
 	                updateStats();
+
+                    if (preserveState && typeof message.requestId === 'number' && message.requestId === store.activeRefreshRequestId) {
+                        const btn = document.getElementById('btn-refresh-tree');
+                        if (btn instanceof HTMLButtonElement) {
+                            btn.disabled = false;
+                            btn.classList.remove('spinning');
+                        }
+                    }
 	                break;
+                }
+
+            case 'refreshError': {
+                if (typeof message.requestId === 'number' && message.requestId !== store.activeRefreshRequestId) break;
+                const btn = document.getElementById('btn-refresh-tree');
+                if (btn instanceof HTMLButtonElement) {
+                    btn.disabled = false;
+                    btn.classList.remove('spinning');
+                }
+                if (message.error) showToast(`Refresh failed: ${message.error}`);
+                break;
+            }
 
             case 'generationProgress':
                 if (typeof message.requestId === 'number' && message.requestId !== store.activeGenerationRequestId) break;

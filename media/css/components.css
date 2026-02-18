@@ -99,6 +99,10 @@ button.icon-only-btn.active {
     border: 1px solid var(--vscode-inputOption-activeBorder);
 }
 
+button.icon-btn.spinning .ui-icon {
+    animation: spin 1s linear infinite;
+}
+
 .close-btn {
     background: transparent;
     color: inherit;

@@ -42,9 +42,15 @@ function sortNodes(nodes) {
         if (store.sortState.column === 'name') {
             comparison = (a.name || "").localeCompare(b.name || "");
         } else {
-            const aTokens = (a.tokenEstimate || 0);
-            const bTokens = (b.tokenEstimate || 0);
+            const aTokens = (typeof a.selectedTokenEstimate === 'number' ? a.selectedTokenEstimate : 0);
+            const bTokens = (typeof b.selectedTokenEstimate === 'number' ? b.selectedTokenEstimate : 0);
             comparison = aTokens - bTokens;
+            if (comparison === 0) {
+                const aTotal = (a.tokenEstimate || 0);
+                const bTotal = (b.tokenEstimate || 0);
+                comparison = aTotal - bTotal;
+            }
+            if (comparison === 0) comparison = (a.name || "").localeCompare(b.name || "");
         }
         return store.sortState.direction === 'asc' ? comparison : -comparison;
     }).map(node => {
@@ -119,6 +125,7 @@ function renderVirtualTree() {
 function buildRowHtml(node, depth, top) {
     const div = document.createElement('div');
     div.className = 'tree-row';
+    if (node.binaryWarning) div.classList.add('binary-warning');
 
     div.style.top = `${top}px`;
     div.style.setProperty('--depth', String(depth));
@@ -210,7 +217,19 @@ function buildRowHtml(node, depth, top) {
 	    const tokenBadge = document.createElement('span');
 	    tokenBadge.className = 'token-badge';
 	    if (node.type === 'folder') tokenBadge.classList.add('folder-badge');
-	    tokenBadge.innerText = formatTokens(node.tokenEstimate || 0);
+	    const selectedTokens = typeof node.selectedTokenEstimate === 'number' ? node.selectedTokenEstimate : 0;
+	    const totalTokensForNode = node.tokenEstimate || 0;
+	    tokenBadge.title = `Selected: ${selectedTokens.toLocaleString()} tokens\nTotal: ${totalTokensForNode.toLocaleString()} tokens`;
+	    const selectedSpan = document.createElement('span');
+	    selectedSpan.className = 'token-selected';
+	    selectedSpan.textContent = formatTokens(selectedTokens);
+	    tokenBadge.appendChild(selectedSpan);
+	    if (selectedTokens !== totalTokensForNode) {
+	        const totalSpan = document.createElement('span');
+	        totalSpan.className = 'token-total';
+	        totalSpan.textContent = `(${formatTokens(totalTokensForNode)})`;
+	        tokenBadge.appendChild(totalSpan);
+	    }
 	
 	    div.appendChild(tokenBadge);
 
@@ -367,13 +386,15 @@ export function updateStats() {
             }
         }
 
+        if ((!node.children || node.children.length === 0) && node.checked) {
+            const structureTokens = estimateStructureTokens(node);
+            selectedItemCount++;
+            totalTokens += structureTokens;
+            sum = structureTokens;
+        }
+
         node.selectedTokenEstimate = sum;
         node.binaryWarning = hasBinaryWarning;
-
-        if ((!node.children || node.children.length === 0) && node.checked) {
-            selectedItemCount++;
-            totalTokens += estimateStructureTokens(node);
-        }
 
         return { tokens: sum, hasBinaryWarning };
     };

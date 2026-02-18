@@ -366,6 +366,12 @@ export class ContextManagerPanel {
                     }
                     return;
 
+                case 'refresh': {
+                    const requestId = typeof message.requestId === 'number' ? message.requestId : undefined;
+                    this._loadData(this._isSingleFile, { showLoading: false, preserveState: true, requestId });
+                    return;
+                }
+
                 case 'restorePreview':
                     await this._handleRestorePreview(message);
                     return;
@@ -768,7 +774,10 @@ export class ContextManagerPanel {
         });
     }
 
-    private async _loadData(isSingleFile: boolean) {
+    private async _loadData(
+        isSingleFile: boolean,
+        opts: { showLoading?: boolean; preserveState?: boolean; requestId?: number } = {}
+    ) {
         if (this._currentScanCancellationSource) {
             try { this._currentScanCancellationSource.cancel(); } catch { /* ignore */ }
             try { this._currentScanCancellationSource.dispose(); } catch { /* ignore */ }
@@ -777,7 +786,12 @@ export class ContextManagerPanel {
         const myCts = new vscode.CancellationTokenSource();
         this._currentScanCancellationSource = myCts;
 
-        this._panel.webview.postMessage({ command: 'setLoading' });
+        const showLoading = opts.showLoading !== false;
+        const preserveState = !!opts.preserveState;
+
+        if (showLoading) {
+            this._panel.webview.postMessage({ command: 'setLoading' });
+        }
 
         const settings = this._getSettings();
 
@@ -798,11 +812,17 @@ export class ContextManagerPanel {
                 data,
                 isSingleFile,
                 canGit: !isSingleFile && this._rootUri.scheme === 'file',
-                settings
+                settings,
+                preserveState,
+                requestId: opts.requestId
             });
         } catch (error: any) {
             if (myCts.token.isCancellationRequested) {return;}
-            vscode.window.showErrorMessage('Error scanning repo: ' + error);
+            const msg = error?.message ? String(error.message) : String(error);
+            vscode.window.showErrorMessage('Error scanning repo: ' + msg);
+            if (preserveState) {
+                this._panel.webview.postMessage({ command: 'refreshError', requestId: opts.requestId, error: msg });
+            }
         }
     }
 

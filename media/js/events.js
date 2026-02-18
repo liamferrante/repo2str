@@ -145,6 +145,9 @@ export function initializeEventListeners() {
         }
     }
 
+    // Allow other modules to re-apply the current search immediately (e.g. after refresh/reload).
+    store.triggerSearchNow = triggerSearch;
+
     searchInput?.addEventListener('input', () => {
         clearTimeout(searchDebounceTimer);
         searchDebounceTimer = setTimeout(triggerSearch, 300);
@@ -217,6 +220,18 @@ export function initializeEventListeners() {
         const visible = !filterDrawer?.classList.contains('visible');
         setFilterDrawerVisible(visible);
     });
+
+    // --- REFRESH TREE ---
+    const btnRefreshTree = document.getElementById('btn-refresh-tree');
+    if (btnRefreshTree instanceof HTMLButtonElement) {
+        btnRefreshTree.addEventListener('click', () => {
+            const requestId = Date.now();
+            store.activeRefreshRequestId = requestId;
+            btnRefreshTree.disabled = true;
+            btnRefreshTree.classList.add('spinning');
+            vscode.postMessage({ command: 'refresh', requestId });
+        });
+    }
 
     // --- GIT ---
     document.getElementById('btn-git-mod')?.addEventListener('click', () => {

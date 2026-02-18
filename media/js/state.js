@@ -9,6 +9,7 @@ export class StateStore {
         };
         this.previousText = "";
         this.activeGenerationRequestId = 0;
+        this.activeRefreshRequestId = 0;
         this.isRegexMode = false;
         this.isGlobMode = false;
         this.useGitIgnore = true; 
